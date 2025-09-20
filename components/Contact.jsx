@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { set, useForm } from "react-hook-form"
 import { z } from "zod"
 import {
     Form,
@@ -13,32 +13,32 @@ import {
 } from "@/components/ui/form"
 import { Input } from './ui/input'
 import { Button } from './ui/button'
-import { Label } from './ui/label'
 import { Textarea } from './ui/textarea'
-
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Mail } from 'lucide-react'
 
 
 const Contact = () => {
-
+    const [showSuccess, setShowSuccess] = React.useState(false);
+    const [submitting, setSubmitting] = React.useState(false);
+    // Fixed Zod schema with correct syntax
     const formSchema = z.object({
         name: z.string().min(2, {
             message: "Name must be at least 2 characters.",
-            required_error: "Please Enter Your Name",
-        },
+        }).nonempty("Please Enter Your Name"),
 
-        ),
         email: z.string().email({
             message: "Please enter a valid email address.",
-            required_error: "Please Enter Your Email",
-        }),
+        }).nonempty("Please Enter Your Email"),
+
         message: z.string().min(10, {
             message: "Message must be at least 10 characters.",
-            required_error: "Please Enter Your Message",
-        }),
+        }).nonempty("Please Enter Your Message"),
     })
 
+
+    // Use just one useForm instance with zodResolver
     const form = useForm({
-        
         resolver: zodResolver(formSchema),
         defaultValues: {
             name: "",
@@ -47,91 +47,117 @@ const Contact = () => {
         },
     })
 
-    const { register, handleSubmit } = useForm();
+    useEffect(() => {
+        if (showSuccess) {
+            const timer = setTimeout(() => {
+                setShowSuccess(false);
+            }, 5000); // Hide after 5 seconds
+
+            return () => clearTimeout(timer);
+        }
+    }
+        , [showSuccess]);
 
 
-
-
-    // 2. Define a submit handler.
+    // Define submit handler
     async function onSubmit(values) {
-    console.log(values);
-    const response = await fetch("/api/sheets", {
-        method: "POST",
-        body: JSON.stringify(values),
-        headers: {
-            'Content-Type': 'application/json',
-          },
-    })
-
+        console.log(values);
+        setSubmitting(true); // Set submitting to true at the start
+        try {
+            const response = await fetch("/api/sheets", {
+                method: "POST",
+                body: JSON.stringify(values),
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+    
+            if (response.ok) {
+                setShowSuccess(true);
+                form.reset();
+            } else {
+                setShowSuccess(false);
+                alert("Something went wrong. Please try again.");
+            }
+        } catch (error) {
+            console.error("Error submitting form:", error);
+            setShowSuccess(false);
+            alert("An error occurred. Please try again later.");
+        } finally {
+            setSubmitting(false); // Reset submitting state after completion
+        }
     }
 
-
-
     return (
-        <div className="max-w-5xl mx-auto h-screen flex-col items-center justify-center mt-10 ">
-            <h1 className="font-Ovo text-3xl text-center">Contact Me </h1>
-    
-            <Form {...form}>
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-                    <div className='flex flex-row gap-4 items-center justify-center '>
-                        {/* <FormField
+        <div className="max-w-5xl mx-auto flex-col items-center justify-center mt-10 h-48" id="contact">
+            <h1 className="font-Ovo text-3xl text-center">Contact Me</h1>
+            <div className="flex items-center justify-center gap-2">
+                <Mail className="w-4 h-4" />
+                <p className="text-center">
+                   tolu.inquiries@gmail.com
+                </p>
+            </div>
+
+            {/* <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="flex flex-col md:flex-row gap-4 items-center justify-center">
+                        <FormField
                             control={form.control}
                             name="name"
-                            render={({ field }) => ( */}
-                                <FormItem >
+                            render={({ field}) => (
+                                <FormItem>
                                     <FormLabel>Name</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="Enter Your Name" className="w-[300px] "{...register("name")} />
+                                        <Input placeholder="Enter Your Name" className="w-[300px]" {...field} />
                                     </FormControl>
-                                    <FormMessage />
+                             {form?.formState?.errors?.name?.type==="too_small"?<FormMessage />:<div className="h-8"></div>}
                                 </FormItem>
-                            {/* // )}
-                        /> */}
+                            )}
+                        />
 
-                        {/* <FormField
+                        <FormField
                             control={form.control}
                             name="email"
-                         
-                            render={({ field }) => ( */}
-                                <FormItem  > 
-                                    <FormLabel >Email</FormLabel>
-                                    <FormControl>
-                                        <Input type="email" id="email" placeholder="Email" className="w-[300px]" {...register("email")}  />
-                                    </FormControl>
-                                    <FormMessage/>
-                                </FormItem>
-                            {/* )}
-                        /> */}
-                    </div>
-                    <div className="w-[600px] gap-1.5 justify-center items-center mx-auto">
-                    {/* <FormField
-                            control={form.control}
-                            name="messsage"
-                            render={({ field }) => ( */}
+                            render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel >Your message</FormLabel>
+                                    <FormLabel>Email</FormLabel>
                                     <FormControl>
-                                    <Textarea placeholder="Type your message here." id="message" {...register("message")}  />
+                                        <Input type="email" placeholder="Email" className="w-[300px]" {...field} />
                                     </FormControl>
-                                    <FormMessage />
+                                    {form?.formState?.errors?.email?.type==="invalid_string"?<FormMessage />:<div className="h-8"></div>}
                                 </FormItem>
-                            {/* )}
-                        /> */}
-
+                            )}
+                        />
                     </div>
-                    <div className='flex items-center justify-center'>
-                        <Button type="submit" >Submit</Button>
+
+                    <div className="max-w-[600px] gap-1.5 justify-center items-center mx-auto">
+                        <FormField
+                            control={form.control}
+                            name="message"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Your message</FormLabel>
+                                    <FormControl>
+                                        <Textarea placeholder="Type your message here." {...field} />
+                                    </FormControl>
+                                    {form?.formState?.errors?.message?.type==="too_small"?<FormMessage />:<div className="h-8"></div>}
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+
+                    <div className="flex items-center justify-center">
+                        <Button type="submit" disabled={submitting}>{submitting? "Submitting...":"Submit"}</Button>
                     </div>
                 </form>
-            </Form>
+            </Form> */}
 
-
+            {showSuccess && <Alert className="w-[400px] mx-auto mt-10 border-2 border-green-500 bg-green-50">
+                <AlertTitle>Form Submitted Successfully!</AlertTitle>
+            </Alert>}
 
         </div>
     )
-
 }
 
 export default Contact
-
-//https://dev.to/solomon04/collect-form-submissions-with-nextjs-google-sheets-264j

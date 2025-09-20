@@ -35,12 +35,12 @@ const Projects = () => {
 
     return (
         <>
-            <div className=' max-w-5xl mx-auto h-screen flex-col items-center justify-center gap-5 mt-12 '>
+            <div className=' max-w-5xl mx-auto flex-col items-center justify-center gap-5 mt-12 ' id="projects" >
                 <h1 className="font-Ovo text-3xl text-center">Highlighted Projects </h1>
 
-                <div className='grid grid-cols-3  gap-4 place-items-center mt-6 '>
+                <div className='grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 sm:grid-cols-1 gap-4 place-items-center mt-6 '>
                     {myProjects.map((project, index) => (
-                        <div key={index} className='max-w-sm rounded-lg shadow-lg px-6 pb-6 pl-2 border-2 border-grey-500  h-64'>
+                        <div key={index} className='max-w-sm rounded-lg shadow-lg px-6 pb-6 pl-2 border-2 border-indigo-500 h-64'>
                             <div>
                                 <div className="font-bold text-xl mb-2 ml-3 mt-2">{project.name}</div>
                             </div>
@@ -55,7 +55,11 @@ const Projects = () => {
                             <Link href={project.url} target="_blank">
                                 <Button className='w-23 mt-8 bg-white text-black border border-gray-600 cursor-pointer hover:bg-slate-200'>{project.name != "Kawe" ? (
                                     <>
-                                        <Image src={assets.github} alt="" className='rounded-md h-7 w-7' /> View Project
+                                    <div className="flex gap-2">
+                                        <Image src={assets.github} alt="" className='rounded-md h-6 w-6 text-center' /> View Project
+                                        {/* <Image src={assets.web_icon_dark} alt="" className='rounded-md h-7 w-7' /> View Website */}
+                                        </div>
+                                        
                                     </>
                                 ) : <>
                                     <Image src={assets.web_icon_dark} alt="" className='rounded-md h-7 w-7' /> View Website

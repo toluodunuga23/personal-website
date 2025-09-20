@@ -49,7 +49,7 @@ const Tools = () => {
     ]
 
     return (
-        <div className=" max-w-5xl  mx-auto flex-col items-center justify-center gap-6 mt-8 ">
+        <div className=" max-w-5xl  mx-auto flex-col items-center justify-center gap-6 mt-8 " id="tech-stack">
             <h1 className="font-Ovo text-3xl text-center">Technologies </h1>
             <div className='grid grid-cols-3 gap-6 justify-center mt-6 '>
                 {myTools.map((skills, index) => (

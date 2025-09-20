@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+
+//https://icons8.com/icons/set/nextjs
+
+// https://docs.google.com/spreadsheets/d/1EGRT9yiERDnPuc_p3KzERbEKK_n4BeoqyxoTF6Sk6YQ/edit?gid=1136680042#gid=1136680042
+
+// https://www.eduardev.com/
+// https://behnamazg.github.io/portfolio/src/#about
+
 ## Getting Started
 
 First, run the development server:

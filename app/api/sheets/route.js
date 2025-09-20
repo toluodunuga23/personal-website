@@ -27,6 +27,8 @@ export async function POST (req) {
             values: [[name, email, message]],
           },
         })
+        //Catch Error
+        
          // Return Response
         return NextResponse.json({ response });
 
